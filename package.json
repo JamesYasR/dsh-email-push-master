@@ -1,7 +1,7 @@
 {
   "name": "dsh-email-push-master",
-  "version": "1.3.0",
-  "description": "Email reminders from your DSH agent when you're away — a hardened fork of dsh-notify-skill: stable SMTP (no 535 retry loop), connect/idle timeouts, --check self-test, full message headers, and a Web GUI settings page for DSH 0.2.0-rc.2+.",
+  "version": "1.4.0",
+  "description": "Email reminders from your DSH agent when you're away — a hardened fork of dsh-notify-skill: stable SMTP (no 535 retry loop), connect/idle timeouts, --check self-test, full message headers, and a Web GUI settings page for DSH 0.3.0-rc.2+.",
   "type": "module",
   "license": "MIT",
   "main": "./index.mjs",
@@ -46,9 +46,10 @@
       "platform": "web"
     },
     "compatibility": {
-      "dsh": ">=0.2.0-rc.2 <0.3.0-0",
+      "dsh": ">=0.2.0-rc.2 <0.4.0-0",
       "dshReleases": {
-        "0.2.0-rc.2": "compatible"
+        "0.2.0-rc.2": "compatible",
+        "0.3.0-rc.2": "compatible"
       }
     }
   },
@@ -57,7 +58,7 @@
     "url": "https://github.com/JamesYasR/dsh-email-push-master.git"
   },
   "peerDependencies": {
-    "@deepseek-ai/dsh-skill-filesystem": ">=0.2.0-rc.2 <0.3.0-0"
+    "@deepseek-ai/dsh-skill-filesystem": ">=0.2.0-rc.2 <0.4.0-0"
   },
   "publishConfig": {
     "access": "public"
@@ -67,7 +68,7 @@
   },
   "engines": {
     "node": ">=18",
-    "dsh": ">=0.2.0-rc.2 <0.3.0-0"
+    "dsh": ">=0.2.0-rc.2 <0.4.0-0"
   },
   "homepage": "https://github.com/JamesYasR/dsh-email-push-master#readme",
   "bugs": {

@@ -3,6 +3,29 @@
 本项目是从 [PAKIKNOWLEDGE/dsh-notify-skill](https://github.com/PAKIKNOWLEDGE/dsh-notify-skill) fork 的加固版。
 This is a hardened fork of [PAKIKNOWLEDGE/dsh-notify-skill](https://github.com/PAKIKNOWLEDGE/dsh-notify-skill).
 
+## 1.4.0 — 适配 DSH 0.3.0-rc.2
+
+### 修复的 bug
+- **在 DSH 0.3.0-rc.2 上被拒绝加载（`incompatible-version`）**：`engines.dsh`、`peerDependencies` 和
+  `dsh.compatibility.dsh` 的上界仍锁在 `<0.3.0-0`，安装与 profile 启动都会跳过这个 bundle。
+  现统一放宽为 `>=0.2.0-rc.2 <0.4.0-0`：覆盖 0.3.0-rc.2，同时保留对 0.2.x 的支持。
+- `dsh.compatibility.dshReleases` 补充标注 `0.3.0-rc.2: compatible`。
+
+### 适配核对（DSH 0.3.0-rc.2）
+- `@deepseek-ai/dsh-skill-filesystem` 仍导出 `FileSystemSkillProvider(ctx, control, config)`，
+  `ctx.skills.registerProvider(...)` 的注册形态未变。
+- `webServer.register({ kind: 'exact', path, handler })` 仍可用；路由默认要求已登录客户端，
+  设置页本身就在已认证的 Web/Desktop 会话中访问。
+- 客户端 `settings.section` list slot 仍存在，登记选项仍支持 `id` / `order` / 函数形式的 `label`。
+- 客户端 `window.__ModuleLoader__.load({ id, factory })` 注册格式未变。
+- 宿主只依赖现有内核 API，未引入新的 DSH 包。
+
+### 验证
+- `npm run verify`（三个入口的 `node --check`）通过。
+- 用 DSH 自身的 `evaluatePluginCompatibility()` 对 `0.3.0-rc.2` 校验通过；旧版范围会返回
+  `engines.dsh` 不满足。
+- 安装到 DSH 0.3.0-rc.2 的 desktop profile 后，bundle 与插件行均激活。
+
 ## 1.3.0 — 适配 DSH 0.2.0-rc.2（设置页 slot 重命名 + 设置 API 移除）
 
 对照实际发布的 DSH `0.2.0-rc.2`（当前 npm `latest`）逐项核对宿主端与客户端 API。1.2.1 是针对

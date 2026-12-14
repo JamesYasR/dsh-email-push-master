@@ -2,8 +2,8 @@
 
 本文说明如何把 `dsh-email-push-master` 以 **npm 包**的形式发布，并让用户用 `dsh plugin add` 直接安装。
 
-以下结论均来自对**实际发布版 DSH `0.2.0-rc.2`** 源码（`resources/app.asar` 内的 `@deepseek-ai/*`）与
-真实安装日志的核对，不是推测。每条都标注了证据位置。
+以下结论以 **DSH `0.3.0-rc.2`** 源码（`resources/app.asar` 内的 `@deepseek-ai/*`）与
+真实安装日志为准；1.4.0 起兼容性规则按 0.3.0-rc.2 重新核对。
 
 ---
 
@@ -15,11 +15,11 @@
 | 必须有 `dsh.bundle.patch` 吗？ | **必须**。否则 `dsh plugin add` 报 `not-bundle` 并回滚。 |
 | 必须有 `dsh.client` 吗？ | 可选。但**一旦声明**，`exports["./client"]` 必须存在且是字符串或 `{ default: string }`，否则抛错。 |
 | 需要打包器吗？ | **不需要**。DSH 不要求任何 bundler 配置；`client.js` 手写 `window.__ModuleLoader__.load({...})` 即可（本插件就是这么做的）。 |
-| 需要 `engines.dsh` 吗？ | 可选——**DSH 核心不校验 `engines`**。真正生效的是 `peerDependencies`。 |
+| 需要 `engines.dsh` 吗？ | 可选。但从 DSH 0.2.1-alpha.3 起，**一旦声明 `engines.dsh`，它单独决定兼容性**；没有声明时才看 `peerDependencies`。空/非法/`workspace:` 的范围会被拒绝。 |
 | `dsh.compatibility` / `dshhub` 生效吗？ | DSH 核心不读（`dshReleases` 在 `@deepseek-ai/*` 中零命中）。它们是第三方 hub 的元数据，写上是给 hub 用的。 |
 | 装了会自动更新吗？ | **不会**。profile 里记的是范围（如 `^1.3.0`），需手动 `add <pkg>@latest` 或 `update`。 |
 
-当前 npm 上 `@deepseek-ai/dsh` 的 `latest` 就是 **`0.2.0-rc.2`**，而 `dsh-email-push-master` **尚未被占用**（`npm view` 返回 404）。
+当前适配目标是 **`0.3.0-rc.2`**。
 
 ---
 
@@ -38,23 +38,31 @@
 
 ### 兼容性校验规则（关键）
 
-只检查 `peerDependencies` 中名字**恰好是 `@deepseek-ai/dsh` 或以 `@deepseek-ai/dsh-` 开头**的项：
+先看包自身的 `engines.dsh`；只有它不存在时，才检查 `peerDependencies` 中名字**恰好是
+`@deepseek-ai/dsh` 或以 `@deepseek-ai/dsh-` 开头**的项：
 
 ```js
 // @deepseek-ai/dsh-app-boot/lib/index.js  evaluatePluginCompatibility()
-if (name !== "@deepseek-ai/dsh" && !name.startsWith("@deepseek-ai/dsh-")) continue
-if (!semver.satisfies(runtimeVersion, requirement, { includePrerelease: true })) peers[name] = range
+if (Object.hasOwn(engines, "dsh")) {
+  return semver.satisfies(runtimeVersion, engines.dsh, { includePrerelease: true })
+    ? {} : { "engines.dsh": engines.dsh }
+}
+for (const [name, range] of Object.entries(peerDependencies)) {
+  if (name !== "@deepseek-ai/dsh" && !name.startsWith("@deepseek-ai/dsh-")) continue
+  if (!semver.satisfies(runtimeVersion, range, { includePrerelease: true })) unmet[name] = range
+}
 ```
 
-三个推论：
+四个推论：
 
-- **没有 `peerDependencies` 字段 ⇒ 完全不校验**（早期插件因此"什么 DSH 都能装"）。
+- **没有 `engines.dsh` 且没有 DSH `peerDependencies` ⇒ 完全不校验**。
+- **声明了 `engines.dsh` 后，`peerDependencies` 不再兜底**；两者都要覆盖支持的版本。
 - `@deepseek-ai/schemastery`、`@deepseek-ai/cordis` **不参与**校验（前缀不匹配）。
 - 用户可以用 `dsh plugin allow-version <pkg>@<ver> --dsh-version <ver> --accept-risk`（或插件管理器）
   给出**精确到版本**的豁免，豁免记录写在 profile 的 `compatibility.json`。
 
-> 因此 `"*"` 虽然"永不被拒"，但也等于主动放弃这层保护。本插件改为写真实范围
-> `">=0.2.0-rc.2 <0.3.0-0"`：不兼容的 DSH 在**安装阶段**就被明确拒绝，而不是留到运行期崩溃。
+> 因此 `"*"` 虽然"永不被拒"，但也等于主动放弃这层保护。本插件写真实范围
+> `">=0.2.0-rc.2 <0.4.0-0"`：不兼容的 DSH 在**安装阶段**就被明确拒绝，而不是留到运行期崩溃。
 
 ### 依赖为什么能解析
 
@@ -80,7 +88,7 @@ profile 的 `node_modules`（app-boot 的 runtime resolution + link projection�
   `@deepseek-ai/dsh-client-ui-primitives`、`@deepseek-ai/dsh-client-ui-dockkit`。
   本插件只用 `react`，所以既不需要 `inject` 也不需要 `external`。
 
-`cordis.patch.yml` 的补丁写法（`- insert:`）在 0.2.0-rc.2 仍然有效，无需改动。
+`cordis.patch.yml` 的补丁写法（`- insert:`）在 0.3.0-rc.2 仍然有效，无需改动。
 
 ---
 
@@ -144,7 +152,7 @@ dsh plugin --profile web add dsh-email-push-master@latest
 ```powershell
 npm pack
 $env:DSH_HOME = "D:\tmp\dsh-test"           # 隔离，避免动到自己的 profile
-dsh plugin --profile web add "<repo>\dsh-email-push-master-1.3.0.tgz"
+dsh plugin --profile web add "<repo>\dsh-email-push-master-1.4.0.tgz"
 dsh --profile web --dump-config             # 确认插件行已合入且未被 disabled
 ```
 
@@ -167,9 +175,10 @@ dsh --profile web --dump-config             # 确认插件行已合入且未被 
 ## 6. 与 DSH 版本升级的关系
 
 DSH 的插件 API 变动频繁（本插件在 `0.1.2-rc.1` 遇到过 `settingsNamespace` 被移除，在 `0.2.0-rc.2` 遇到
-`settings.register` 被移除 + `settings.plugin.item` slot 被重命名）。因此每次 DSH 升级后建议：
+`settings.register` 被移除 + `settings.plugin.item` slot 被重命名，在 `0.3.0-rc.2` 遇到兼容性范围
+拒绝加载）。因此每次 DSH 升级后建议：
 
-1. 更新 `peerDependencies` 的范围（这一步会**自动**把不兼容的 DSH 挡在安装阶段）。
+1. 更新 `engines.dsh` 与 `peerDependencies` 的范围（这一步会**自动**把不兼容的 DSH 挡在安装阶段）。
 2. 重新核对 slot 名与宿主服务 API（slot 目录可从 `@deepseek-ai/dsh-cordis-client-runner/lib/client.js`
    内嵌的 slot 契约表读出）。
 3. 用隔离 `DSH_HOME` 做一次真实 `dsh plugin add` + `--dump-config` + 启动验证。

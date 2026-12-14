@@ -49,15 +49,15 @@ node sender.mjs --check               # 只验证配置 + SMTP 认证，不真�
 
 | DSH 版本 | 状态 |
 |---|---|
-| `0.2.0-rc.2`（当前 npm `latest`） | 支持 —— 已对实际运行时逐项验证 |
-| `< 0.2.0-rc.2`（如 `0.1.2-rc.1`） | 不支持 —— 1.3.0 对齐的是当前插件 API |
-| `>= 0.3.0` | 尚未适配 —— DSH 改动插件 API 后需同步更新 |
+| `0.2.0-rc.2` – `0.3.x` | 支持 —— 已在 `0.3.0-rc.2` 上验证 |
+| `< 0.2.0-rc.2`（如 `0.1.2-rc.1`） | 不支持 —— 1.4.0 对齐的是新插件 API |
+| `>= 0.4.0` | 尚未适配 —— DSH 改动插件 API 后需同步更新 |
 
-DSH 会校验插件的 `@deepseek-ai/dsh-*` **peerDependencies** 是否满足当前运行时，不满足时**安装阶段直接拒绝**，
-而不是等到运行后崩溃：
+DSH 优先校验插件的 `engines.dsh` 范围（未声明时才回退到 `@deepseek-ai/dsh-*`
+**peerDependencies**），不满足时**安装阶段直接拒绝**，而不是等到运行后崩溃：
 
 ```text
-dsh: installation rejected: Plugin dsh-email-push-master@1.3.0 is incompatible with dsh 0.3.0: peerDependencies {...}
+Plugin dsh-email-push-master@1.4.0 is incompatible with dsh 0.4.0: requirements {"engines.dsh":">=0.2.0-rc.2 <0.4.0-0"} ...
 ```
 
 ## 安装（DSH）

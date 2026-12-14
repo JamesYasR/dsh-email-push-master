@@ -49,15 +49,16 @@ node sender.mjs --check                   # verify config + SMTP auth only, no e
 
 | DSH version | Status |
 |---|---|
-| `0.2.0-rc.2` (current npm `latest`) | Supported — verified against the shipped runtime |
-| `< 0.2.0-rc.2` (e.g. `0.1.2-rc.1`) | Not supported — 1.3.0 targets the current plugin APIs |
-| `>= 0.3.0` | Not yet — update the plugin when DSH changes its plugin APIs |
+| `0.2.0-rc.2` – `0.3.x` | Supported — verified against `0.3.0-rc.2` |
+| `< 0.2.0-rc.2` (e.g. `0.1.2-rc.1`) | Not supported — 1.4.0 targets newer plugin APIs |
+| `>= 0.4.0` | Not yet — update the plugin when DSH changes its plugin APIs |
 
-DSH refuses to install a plugin whose `@deepseek-ai/dsh-*` **peerDependencies** do not satisfy the running
-runtime, so an unsupported combination fails loudly at install time instead of crashing later:
+DSH checks the plugin's `engines.dsh` range first (falling back to `@deepseek-ai/dsh-*`
+**peerDependencies** when it is absent), so an unsupported combination fails loudly at install time
+instead of crashing later:
 
 ```text
-dsh: installation rejected: Plugin dsh-email-push-master@1.3.0 is incompatible with dsh 0.3.0: peerDependencies {...}
+Plugin dsh-email-push-master@1.4.0 is incompatible with dsh 0.4.0: requirements {"engines.dsh":">=0.2.0-rc.2 <0.4.0-0"} ...
 ```
 
 ## Install (DSH)
