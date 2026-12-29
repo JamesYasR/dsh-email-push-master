@@ -51,15 +51,9 @@ node sender.mjs --check                   # verify config + SMTP auth only, no e
 |---|---|
 | `0.2.0-rc.2` – `0.3.x` | Supported — verified against `0.3.0-rc.2` |
 | `< 0.2.0-rc.2` (e.g. `0.1.2-rc.1`) | Not supported — 1.4.0 targets newer plugin APIs |
-| `>= 0.4.0` | Not yet — update the plugin when DSH changes its plugin APIs |
+| `0.4.0-rc.1` | Supported starting with plugin `1.4.1` |
 
-DSH checks the plugin's `engines.dsh` range first (falling back to `@deepseek-ai/dsh-*`
-**peerDependencies** when it is absent), so an unsupported combination fails loudly at install time
-instead of crashing later:
-
-```text
-Plugin dsh-email-push-master@1.4.0 is incompatible with dsh 0.4.0: requirements {"engines.dsh":">=0.2.0-rc.2 <0.4.0-0"} ...
-```
+DSH uses `engines.dsh` to check compatibility during installation.
 
 ## Install (DSH)
 
@@ -132,7 +126,7 @@ No compatibility work needed — modern agents are smart. Point them at `SKILL.m
 dsh plugin --profile web add github:JamesYasR/dsh-email-push-master
 ```
 
-Restart `dsh web`, then open **Settings → 邮件推送** (邮件推送 = “Email push”) to configure provider / server /
+Restart the host, then open **Plugins → Installed → dsh-email-push-master** to configure provider / server /
 sender / auth code / recipient. Or run `node sender.mjs --check` for an auth self-test.
 
 The settings page is backed by the host's `/dsh-email-push/config` and `/dsh-email-push/test` routes; the SMTP

@@ -51,14 +51,9 @@ node sender.mjs --check               # 只验证配置 + SMTP 认证，不真�
 |---|---|
 | `0.2.0-rc.2` – `0.3.x` | 支持 —— 已在 `0.3.0-rc.2` 上验证 |
 | `< 0.2.0-rc.2`（如 `0.1.2-rc.1`） | 不支持 —— 1.4.0 对齐的是新插件 API |
-| `>= 0.4.0` | 尚未适配 —— DSH 改动插件 API 后需同步更新 |
+| `0.4.0-rc.1` | 自插件 `1.4.1` 起支持 |
 
-DSH 优先校验插件的 `engines.dsh` 范围（未声明时才回退到 `@deepseek-ai/dsh-*`
-**peerDependencies**），不满足时**安装阶段直接拒绝**，而不是等到运行后崩溃：
-
-```text
-Plugin dsh-email-push-master@1.4.0 is incompatible with dsh 0.4.0: requirements {"engines.dsh":">=0.2.0-rc.2 <0.4.0-0"} ...
-```
+DSH 在安装时按 `engines.dsh` 检查兼容性。
 
 ## 安装（DSH）
 
@@ -130,7 +125,7 @@ git clone https://github.com/JamesYasR/dsh-email-push-master.git "$HOME/.dsh/ski
 dsh plugin --profile web add github:JamesYasR/dsh-email-push-master
 ```
 
-装完重启 `dsh web`，到 **设置 → 邮件推送** 里填写服务商 / 发送服务器 / 发件邮箱 / 密钥 / 收件邮箱即可；
+装完重启宿主，到 **插件 → 已安装 → dsh-email-push-master** 里填写服务商 / 发送服务器 / 发件邮箱 / 密钥 / 收件邮箱即可；
 也可用 `node sender.mjs --check` 做认证自检。
 
 设置页由主机端 `/dsh-email-push/config` 与 `/dsh-email-push/test` 两条路由支撑；SMTP 授权码从不回显到浏览器

@@ -2,8 +2,7 @@
 
 本文说明如何把 `dsh-email-push-master` 以 **npm 包**的形式发布，并让用户用 `dsh plugin add` 直接安装。
 
-以下结论以 **DSH `0.3.0-rc.2`** 源码（`resources/app.asar` 内的 `@deepseek-ai/*`）与
-真实安装日志为准；1.4.0 起兼容性规则按 0.3.0-rc.2 重新核对。
+兼容性规则已用 DSH `0.4.0-rc.1` 源码与官方桌面包复核。
 
 ---
 
@@ -19,7 +18,7 @@
 | `dsh.compatibility` / `dshhub` 生效吗？ | DSH 核心不读（`dshReleases` 在 `@deepseek-ai/*` 中零命中）。它们是第三方 hub 的元数据，写上是给 hub 用的。 |
 | 装了会自动更新吗？ | **不会**。profile 里记的是范围（如 `^1.3.0`），需手动 `add <pkg>@latest` 或 `update`。 |
 
-当前适配目标是 **`0.3.0-rc.2`**。
+当前适配目标是 **`0.4.0-rc.1`**。
 
 ---
 
@@ -62,7 +61,7 @@ for (const [name, range] of Object.entries(peerDependencies)) {
   给出**精确到版本**的豁免，豁免记录写在 profile 的 `compatibility.json`。
 
 > 因此 `"*"` 虽然"永不被拒"，但也等于主动放弃这层保护。本插件写真实范围
-> `">=0.2.0-rc.2 <0.4.0-0"`：不兼容的 DSH 在**安装阶段**就被明确拒绝，而不是留到运行期崩溃。
+> `">=0.2.0-rc.2 <0.4.0-0 || 0.4.0-rc.1"`：不兼容的 DSH 在**安装阶段**就被明确拒绝，而不是留到运行期崩溃。
 
 ### 依赖为什么能解析
 
@@ -165,7 +164,7 @@ dsh --profile web --dump-config             # 确认插件行已合入且未被 
 | `files` 漏文件 | `cordis.patch.yml`、`client/`、`skills/`、`sender.mjs` 任一漏掉，装上就是残废。发布前用 `npm pack --dry-run` 逐项确认。 |
 | `dsh.client` 声明了却漏 `exports["./client"]` | 直接抛 `declares dsh.client but exports no "./client" bundle`。且不能写成只有 `import` 条件的对象。 |
 | `__ModuleLoader__` 的 `id` 与包名不一致 | 客户端 bundle 永远不被 materialize。 |
-| slot 名字过时 | 例如 0.2.0-rc.2 已无 `settings.plugin.item`；`slots.inject` 对不存在的 slot 是**静默不注册**，表现为"界面消失但无报错"。改 DSH 版本后要重新核对 slot。 |
+| slot 名字过时 | 例如 0.2.0-rc.2 已无 `settings.plugin.item`；`slots.inject` 对不存在的 slot 是**静默不注册**，表现为"界面消失但无报错"。当前配置表单用 `plugins.bundle.config`，以 npm 包名为键。 |
 | `type: "module"` + `exports` | 服务端入口用 ESM（`index.mjs`），客户端 bundle 是 **classic script**（`window.__ModuleLoader__`），两者不要混。 |
 | 重发同一版本号 | npm 不允许，必须 bump `version`。 |
 | 把 `config.json` / `notify.log` 提交 | 授权码泄露等于别人能用你的邮箱发信。 |

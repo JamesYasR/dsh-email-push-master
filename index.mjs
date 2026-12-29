@@ -7,16 +7,7 @@ export const inject = ['skills']
 
 const MASKED = '\u2022'.repeat(16)
 
-// Host-plane surface is deliberately tiny: a filesystem skill provider and two
-// HTTP routes. The configuration GUI is a client-side `settings.section` page
-// that talks to those routes, and the secrets live in config.json (single
-// source of truth) — so this plugin registers no DSH settings namespace.
-//
-// History: up to 1.2.1 this module called `sctx.settings.register(ns, schema)`
-// to make the `settings.plugin.item` client card render. DSH 0.2.0-rc.2
-// removed that API (`@deepseek-ai/dsh-settings` now exports `SettingsForms`
-// with `configure()` only) and renamed the slot, so that call is gone.
-
+// The bundle configuration page uses these routes and stores its settings in config.json.
 function sendJson(res, code, body) {
   res.writeHead(code, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' })
   res.end(JSON.stringify(body))
@@ -138,6 +129,7 @@ export function apply(ctx) {
   ctx.skills.registerProvider((control) =>
     new FileSystemSkillProvider(ctx, control, {
       providerName: 'dsh-email-push-master',
+      includeDefaultRoots: false,
       customSkillDirs: [skillDir],
     }),
   )

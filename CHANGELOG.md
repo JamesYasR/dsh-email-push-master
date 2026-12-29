@@ -3,6 +3,12 @@
 本项目是从 [PAKIKNOWLEDGE/dsh-notify-skill](https://github.com/PAKIKNOWLEDGE/dsh-notify-skill) fork 的加固版。
 This is a hardened fork of [PAKIKNOWLEDGE/dsh-notify-skill](https://github.com/PAKIKNOWLEDGE/dsh-notify-skill).
 
+## 1.4.1
+
+- Support DeepSeek Harness `0.4.0-rc.1` in the manifest and the filesystem skill peer range.
+- Move the email form to the installed plugin's detail page.
+- Limit the email skill provider to the skills bundled with this plugin.
+
 ## 1.4.0 — 适配 DSH 0.3.0-rc.2
 
 ### 修复的 bug

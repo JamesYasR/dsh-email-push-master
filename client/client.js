@@ -1,15 +1,5 @@
-// dsh-email-push-master client: the "邮件推送" page under Settings.
-//
-// DSH 0.2.0-rc.2 renamed/replaced the slot this card used to occupy
-// (`settings.plugin.item`, a *keyed* slot addressed by `key`). The current
-// Settings contract is `settings.section` — a *list* slot addressed by `id`,
-// declared by the shell's own settings entry, which is what every shipped
-// settings page and third-party plugin page (e.g. @xmanrui/dsh-im) registers
-// into. Registering under the old name silently no-ops, because
-// `ctx.slots.inject` waits for a declaration that never arrives.
-//
-// The form is backed by the host's /dsh-email-push/* routes; the auth code
-// never round-trips to the browser (masked echo + `hasAuthCode` flag).
+// Email push configuration for its bundle detail page.
+// The Host masks the SMTP authorization code in every response.
 window.__ModuleLoader__.load({ id: "dsh-email-push-master", factory: (require) => {
   var module = { exports: {} };
   var exports = module.exports;
@@ -19,10 +9,8 @@ window.__ModuleLoader__.load({ id: "dsh-email-push-master", factory: (require) =
 
   var MASKED = "\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022";
 
-  // Slot contract from the DSH slot catalog: `settings.section` is a root,
-  // `list`-kind slot whose registrant options are id/order/label.
-  var SLOT = "settings.section";
-  var SECTION_ID = "dsh-email-push";
+  var SLOT = "plugins.bundle.config";
+  var SECTION_ID = "dsh-email-push-master";
 
   var PROVIDERS = [
     { id: "163", label: "163 邮箱", host: "smtp.163.com" },
@@ -186,15 +174,10 @@ window.__ModuleLoader__.load({ id: "dsh-email-push-master", factory: (require) =
   exports.name = "dsh-email-push-master";
   exports.inject = ["slots"];
   exports.apply = function (ctx) {
-    // `slots.inject` waits for the slot declaration, so this registers as soon
-    // as the shell's Settings entry mounts — and re-registers if it is
-    // replaced. It returns the disposer the callback contract expects.
     ctx.slots.inject(SLOT, function () {
       return ctx.slots.register({
         name: SLOT,
-        id: SECTION_ID,
-        order: 50,
-        label: function () { return "邮件推送"; },
+        key: SECTION_ID,
       }, function () { return h(EmailPushSection); });
     });
   };
