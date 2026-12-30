@@ -51,7 +51,8 @@ node sender.mjs --check                   # verify config + SMTP auth only, no e
 |---|---|
 | `0.2.0-rc.2` – `0.3.x` | Supported — verified against `0.3.0-rc.2` |
 | `< 0.2.0-rc.2` (e.g. `0.1.2-rc.1`) | Not supported — 1.4.0 targets newer plugin APIs |
-| `0.4.0-rc.1` | Supported starting with plugin `1.4.1` |
+| `0.4.0-rc.1` – `0.4.x` | Supported starting with plugin `1.4.1`; range widened to the `0.4.x` line in `1.4.2` (verified against `0.4.0-rc.1`) |
+| `0.5.0` and newer | Not declared compatible yet — review the plugin APIs before widening further |
 
 DSH uses `engines.dsh` to check compatibility during installation.
 

@@ -3,6 +3,14 @@
 本项目是从 [PAKIKNOWLEDGE/dsh-notify-skill](https://github.com/PAKIKNOWLEDGE/dsh-notify-skill) fork 的加固版。
 This is a hardened fork of [PAKIKNOWLEDGE/dsh-notify-skill](https://github.com/PAKIKNOWLEDGE/dsh-notify-skill).
 
+## 1.4.2
+
+- 将 DSH 兼容范围放宽到 `0.4.x`：`engines.dsh`、`dsh.compatibility.dsh` 与
+  `@deepseek-ai/dsh-skill-filesystem` 的 peer 范围统一为
+  `>=0.2.0-rc.2 <0.4.0-0 || >=0.4.0-rc.1 <0.5.0-0`。保留 0.2.x / 0.3.x 支持，
+  并覆盖 `0.4.0` 的后续候选版、正式版以及 `0.4.x` 补丁版本；`0.5.0` 及以后仍被排除。
+- 在 DSH `0.4.0-rc.1` 上复核插件加载、设置入口与邮件发送链路。
+
 ## 1.4.1
 
 - Support DeepSeek Harness `0.4.0-rc.1` in the manifest and the filesystem skill peer range.
